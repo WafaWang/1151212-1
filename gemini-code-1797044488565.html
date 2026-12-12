@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人介紹入口 | Link-in-Bio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-pattern: rgba(255, 255, 255, 0.04);
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --btn-bg: #334155;
+      --btn-hover: #475569;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #38bdf8;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-pattern: rgba(15, 23, 42, 0.04);
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --btn-bg: #f1f5f9;
+      --btn-hover: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.1);
+      --accent: #0284c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-pattern) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      position: relative;
+      text-align: center;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .theme-toggle:hover { transform: scale(1.08); background: var(--btn-hover); }
+
+    .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+      margin-bottom: 16px;
+    }
+
+    h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+
+    .bio {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .social-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .social-link:hover {
+      background: var(--accent);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .links { display: flex; flex-direction: column; gap: 12px; }
+
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 20px;
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.98rem;
+      transition: all 0.2s ease;
+    }
+
+    .link-btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <button class="theme-toggle" id="themeBtn" title="切換深淺模式">☀️</button>
+    <img id="avatar" class="avatar" src="" alt="個人頭像" />
+    <h1 id="name"></h1>
+    <p id="bio" class="bio"></p>
+    <div id="socials" class="socials"></div>
+    <div id="links" class="links"></div>
+    <footer id="footer"></footer>
+  </main>
+
+  <script>
+    // ==========================================
+    // ✏️ 只要修改這裡的個人資料即可！
+    // ==========================================
+    const PROFILE = {
+      name: "你的名字 (Your Name)",
+      bio: "AI 協作開發者 · 前端探索中 · 桃園\n熱愛將想法轉化為簡潔實用的網頁工具",
+      // 可換成自己的大頭貼網址，或把圖片放同資料夾填 "./avatar.jpg"
+      avatar: "https://api.dicebear.com/9.x/notionists/svg?seed=Alex&backgroundColor=b6e3f4",
+      socials: [
+        { label: "GH", title: "GitHub", url: "https://github.com/" },
+        { label: "IN", title: "LinkedIn", url: "https://linkedin.com/" },
+        { label: "✉️", title: "Email", url: "mailto:your.email@example.com" }
+      ],
+      links: [
+        { icon: "🚀", title: "精選作品集 (Portfolio & Projects)", url: "https://github.com/" },
+        { icon: "📄", title: "線上個人履歷 (Resume / CV)", url: "#" },
+        { icon: "🛠️", title: "即時資訊小工具專案", url: "#" },
+        { icon: "📝", title: "學習筆記與開發紀錄", url: "#" }
+      ],
+      footer: "© 2026 Hosted on GitHub Pages"
+    };
+
+    // 自動渲染資料
+    document.getElementById("name").textContent = PROFILE.name;
+    document.getElementById("bio").innerHTML = PROFILE.bio.replace(/\n/g, "<br>");
+    document.getElementById("avatar").src = PROFILE.avatar;
+    document.getElementById("footer").textContent = PROFILE.footer;
+
+    const socialsEl = document.getElementById("socials");
+    PROFILE.socials.forEach(s => {
+      const a = document.createElement("a");
+      a.className = "social-link";
+      a.href = s.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = s.title;
+      a.textContent = s.label;
+      socialsEl.appendChild(a);
+    });
+
+    const linksEl = document.getElementById("links");
+    PROFILE.links.forEach(item => {
+      const a = document.createElement("a");
+      a.className = "link-btn";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.innerHTML = `<span>${item.icon}</span><span>${item.title}</span>`;
+      linksEl.appendChild(a);
+    });
+
+    // 深淺模式切換
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeBtn.textContent = isDark ? "🌙" : "☀️";
+    });
+  </script>
+</body>
+</html>
