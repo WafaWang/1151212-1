@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>guest@portfolio:~$ terminal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0a0e14;
+      color: #4af626;
+      font-family: "Fira Code", "JetBrains Mono", "Consolas", "Courier New", monospace;
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .terminal-window {
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      border: 1px solid #1f3a2a;
+      border-radius: 10px;
+      background: #0d1117;
+      box-shadow: 0 0 30px rgba(74, 246, 38, 0.08);
+      overflow: hidden;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title-bar {
+      background: #161b22;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1f3a2a;
+      font-size: 13px;
+      color: #8b949e;
+    }
+
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .screen {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .ascii-art {
+      color: #58a6ff;
+      font-size: 11px;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .sys-info { color: #8b949e; margin-bottom: 16px; }
+    .highlight { color: #f0883e; font-weight: bold; }
+    .cmd-text { color: #ffffff; font-weight: bold; }
+    .output-block { margin-bottom: 16px; white-space: pre-wrap; }
+
+    a {
+      color: #58a6ff;
+      text-decoration: underline;
+    }
+    a:hover { color: #79c0ff; }
+
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 20px;
+      background: #161b22;
+      border-top: 1px solid #1f3a2a;
+    }
+
+    .quick-btn {
+      background: #0d1117;
+      color: #4af626;
+      border: 1px solid #2ea043;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .quick-btn:hover { background: #2ea043; color: #0d1117; }
+
+    .input-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .prompt { color: #3fb950; white-space: nowrap; }
+
+    input {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      width: 100%;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; font-size: 14px; }
+      .ascii-art { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal-window" onclick="document.getElementById('cmdInput').focus()">
+    <div class="title-bar">
+      <div class="dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <span>guest@github-pages: ~ (bash)</span>
+      <span>UTF-8</span>
+    </div>
+
+    <div class="screen" id="screen">
+      <div class="ascii-art" id="asciiBanner"></div>
+      <div class="sys-info">
+        歡迎來到我的終端機個人入口網站！<br>
+        輸入 <span class="highlight">help</span> 查看可用指令，或直接點擊下方快捷按鈕。
+      </div>
+      <div id="history"></div>
+      <div class="input-line">
+        <span class="prompt">guest@portfolio:~$</span>
+        <input type="text" id="cmdInput" autocomplete="off" autofocus placeholder="輸入 help..." />
+      </div>
+    </div>
+
+    <!-- 手機與滑鼠友善快捷列 -->
+    <div class="quick-bar">
+      <button class="quick-btn" onclick="runCommand('help')">help</button>
+      <button class="quick-btn" onclick="runCommand('about')">about</button>
+      <button class="quick-btn" onclick="runCommand('skills')">skills</button>
+      <button class="quick-btn" onclick="runCommand('projects')">projects</button>
+      <button class="quick-btn" onclick="runCommand('contact')">contact</button>
+      <button class="quick-btn" onclick="runCommand('clear')">clear</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ✏️ 只要修改這裡的個人資料與指令回覆即可！
+    // ==========================================
+    const CONFIG = {
+      banner: `
+  ____   ___  ____  _____ _____ ___  _     ___ ___  
+ |  _ \\ / _ \\|  _ \\|_   _|  ___/ _ \\| |   |_ _/ _ \\ 
+ | |_) | | | | |_) | | | | |_ | | | | |    | | | | |
+ |  __/| |_| |  _ <  | | |  _|| |_| | |___ | | |_| |
+ |_|    \\___/|_| \\_\\ |_| |_|   \\___/|_____|___\\___/ `,
+      commands: {
+        help: `可用指令清單：
+  <span class="highlight">about</span>     - 關於我與背景簡介
+  <span class="highlight">skills</span>    - 技術能力與開發工具
+  <span class="highlight">projects</span>  - 精選作品與 GitHub 專案
+  <span class="highlight">contact</span>   - 聯絡方式與社群連結
+  <span class="highlight">clear</span>     - 清空終端機畫面`,
+
+        about: `[個人簡介]
+  你好！我是一位專注於 <span class="highlight">AI 協作開發</span> 與資料應用的學習者與實作者。
+  目前正在建置個人作品集，擅長透過現代網頁技術快速打造實用工具。`,
+
+        skills: `[技術棧 Tech Stack]
+  • 前端開發：HTML5 / CSS3 / JavaScript / React
+  • 程式與資料：Python / Google Colab / Open Data API 串接
+  • 版本控制與部署：Git / GitHub / GitHub Pages`,
+
+        projects: `[精選專案]
+  1. <a href="https://github.com/" target="_blank">即時資訊監測小工具</a> - 串接政府開放資料 API 的單頁應用
+  2. <a href="https://github.com/" target="_blank">互動式前端網頁工具集</a> - 結合資料視覺化與 RWD 介面設計
+  3. <a href="https://github.com/" target="_blank">更多原始碼請見我的 GitHub</a>`,
+
+        contact: `[聯絡資訊]
+  • GitHub   : <a href="https://github.com/" target="_blank">https://github.com/yourusername</a>
+  • LinkedIn : <a href="https://linkedin.com/" target="_blank">https://linkedin.com/in/yourprofile</a>
+  • Email    : <a href="mailto:your.email@example.com">your.email@example.com</a>`
+      }
+    };
+
+    document.getElementById("asciiBanner").textContent = CONFIG.banner;
+    const historyEl = document.getElementById("history");
+    const inputEl = document.getElementById("cmdInput");
+    const screenEl = document.getElementById("screen");
+
+    function runCommand(rawCmd) {
+      const cmd = rawCmd.trim().toLowerCase();
+      if (!cmd) return;
+
+      // 顯示輸入的指令行
+      const line = document.createElement("div");
+      line.innerHTML = `<span class="prompt">guest@portfolio:~$</span> <span class="cmd-text">${escapeHtml(rawCmd)}</span>`;
+      historyEl.appendChild(line);
+
+      if (cmd === "clear") {
+        historyEl.innerHTML = "";
+        inputEl.value = "";
+        return;
+      }
+
+      const output = document.createElement("div");
+      output.className = "output-block";
+
+      if (CONFIG.commands[cmd]) {
+        output.innerHTML = CONFIG.commands[cmd];
+      } else {
+        output.innerHTML = `找不到指令: '${escapeHtml(cmd)}'。請輸入 <span class="highlight">help</span> 查看可用指令。`;
+      }
+
+      historyEl.appendChild(output);
+      inputEl.value = "";
+      screenEl.scrollTop = screenEl.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      }[m]));
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        runCommand(inputEl.value);
+      }
+    });
+
+    // 預設自動執行一次 about 讓訪客一進來就有內容看
+    runCommand("about");
+  </script>
+</body>
+</html>
